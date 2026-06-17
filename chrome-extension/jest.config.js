@@ -1,0 +1,5 @@
+module.exports = {
+  preset: 'ts-jest',
+  testEnvironment: 'jsdom',
+  globals: { 'ts-jest': { tsconfig: { target: 'ES2020', module: 'commonjs' } } },
+};

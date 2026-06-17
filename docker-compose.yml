@@ -1,0 +1,574 @@
+services:
+  # ───────────── Infrastructure ─────────────
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-thiram_ai}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./api-gateway/db/00-rbac.sql:/docker-entrypoint-initdb.d/00-rbac.sql
+      - ./api-gateway/db/01-seed.sql:/docker-entrypoint-initdb.d/01-seed.sql
+      - ./api-gateway/db/02-session-security.sql:/docker-entrypoint-initdb.d/02-session-security.sql
+      - ./api-gateway/db/03-rbac-extensions.sql:/docker-entrypoint-initdb.d/03-rbac-extensions.sql
+      - ./api-gateway/db/04-jobs-applications.sql:/docker-entrypoint-initdb.d/04-jobs-applications.sql
+      - ./api-gateway/db/05-job-management.sql:/docker-entrypoint-initdb.d/05-job-management.sql
+      - ./api-gateway/db/06-candidate-management.sql:/docker-entrypoint-initdb.d/06-candidate-management.sql
+      - ./api-gateway/db/07-candidate-pipeline.sql:/docker-entrypoint-initdb.d/07-candidate-pipeline.sql
+      - ./interview-service/db/init.sql:/docker-entrypoint-initdb.d/08-init.sql
+      - ./api-gateway/db/09-company-settings.sql:/docker-entrypoint-initdb.d/09-company-settings.sql
+      - ./api-gateway/db/10-job-extensions.sql:/docker-entrypoint-initdb.d/10-job-extensions.sql
+      - ./api-gateway/db/11-candidate-extensions.sql:/docker-entrypoint-initdb.d/11-candidate-extensions.sql
+      - ./api-gateway/db/12-application-history.sql:/docker-entrypoint-initdb.d/12-application-history.sql
+      - ./api-gateway/db/13-ai-matching.sql:/docker-entrypoint-initdb.d/13-ai-matching.sql
+      - ./api-gateway/db/14-interview-scheduling.sql:/docker-entrypoint-initdb.d/14-interview-scheduling.sql
+      - ./api-gateway/db/15-video-interview.sql:/docker-entrypoint-initdb.d/15-video-interview.sql
+      - ./api-gateway/db/16-coding-assessment.sql:/docker-entrypoint-initdb.d/16-coding-assessment.sql
+      - ./api-gateway/db/17-ai-proctoring.sql:/docker-entrypoint-initdb.d/17-ai-proctoring.sql
+      - ./api-gateway/db/18-ai-evaluation.sql:/docker-entrypoint-initdb.d/18-ai-evaluation.sql
+      - ./api-gateway/db/19-hiring-offers.sql:/docker-entrypoint-initdb.d/19-hiring-offers.sql
+      - ./api-gateway/db/20-notifications.sql:/docker-entrypoint-initdb.d/20-notifications.sql
+      - ./api-gateway/db/21-analytics.sql:/docker-entrypoint-initdb.d/21-analytics.sql
+      - ./api-gateway/db/22-candidate-search.sql:/docker-entrypoint-initdb.d/22-candidate-search.sql
+      - ./api-gateway/db/23-interview-calendar.sql:/docker-entrypoint-initdb.d/23-interview-calendar.sql
+      - ./api-gateway/db/24-coding-extensions.sql:/docker-entrypoint-initdb.d/24-coding-extensions.sql
+      - ./api-gateway/db/25-proctoring-extensions.sql:/docker-entrypoint-initdb.d/25-proctoring-extensions.sql
+      - ./api-gateway/db/26-ai-interview-evaluation.sql:/docker-entrypoint-initdb.d/26-ai-interview-evaluation.sql
+      - ./api-gateway/db/27-platform-config.sql:/docker-entrypoint-initdb.d/27-platform-config.sql
+      - ./api-gateway/db/28-company-subscriptions.sql:/docker-entrypoint-initdb.d/28a-company-subscriptions.sql
+      - ./api-gateway/db/28-scoring-config.sql:/docker-entrypoint-initdb.d/28b-scoring-config.sql
+      - ./api-gateway/db/29-company-onboarding.sql:/docker-entrypoint-initdb.d/29a-company-onboarding.sql
+      - ./api-gateway/db/29-workflow-log.sql:/docker-entrypoint-initdb.d/29b-workflow-log.sql
+      - ./api-gateway/db/30-interview-slots.sql:/docker-entrypoint-initdb.d/30-interview-slots.sql
+      - ./api-gateway/db/31-ai-voice-sessions.sql:/docker-entrypoint-initdb.d/31-ai-voice-sessions.sql
+      - ./api-gateway/db/32-final-evaluation.sql:/docker-entrypoint-initdb.d/32-final-evaluation.sql
+      - ./api-gateway/db/33-offer-signing.sql:/docker-entrypoint-initdb.d/33-offer-signing.sql
+      - ./api-gateway/db/34-bgv-extensions.sql:/docker-entrypoint-initdb.d/34-bgv-extensions.sql
+      - ./api-gateway/db/35-analytics-source.sql:/docker-entrypoint-initdb.d/35-analytics-source.sql
+      - ./api-gateway/db/36-billing.sql:/docker-entrypoint-initdb.d/36-billing.sql
+      - ./api-gateway/db/37-platform-settings.sql:/docker-entrypoint-initdb.d/37-platform-settings.sql
+      - ./api-gateway/db/38-job-prompt-categories.sql:/docker-entrypoint-initdb.d/38-job-prompt-categories.sql
+      - ./api-gateway/db/39-company-profile.sql:/docker-entrypoint-initdb.d/39-company-profile.sql
+      - ./api-gateway/db/40-company-about.sql:/docker-entrypoint-initdb.d/40-company-about.sql
+      - ./api-gateway/db/41-application-state-machine.sql:/docker-entrypoint-initdb.d/41-application-state-machine.sql
+      - ./api-gateway/db/42-interview-stage-config.sql:/docker-entrypoint-initdb.d/42-interview-stage-config.sql
+      - ./api-gateway/db/43-recruiter-overrides.sql:/docker-entrypoint-initdb.d/43-recruiter-overrides.sql
+      - ./api-gateway/db/44-question-banks.sql:/docker-entrypoint-initdb.d/44-question-banks.sql
+      - ./api-gateway/db/45-company-settings.sql:/docker-entrypoint-initdb.d/45-company-settings.sql
+      - ./api-gateway/db/46-interview-application.sql:/docker-entrypoint-initdb.d/46-interview-application.sql
+      - ./api-gateway/db/47-company-settings-extensions.sql:/docker-entrypoint-initdb.d/47-company-settings-extensions.sql
+      - ./api-gateway/db/48-session-recording.sql:/docker-entrypoint-initdb.d/48-session-recording.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-thiram_ai}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 5
+
+  # ───────────── Reverse Proxy ─────────────
+  nginx:
+    build: ./nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "8080:8080"
+    depends_on:
+      - api-gateway
+      - frontend-candidate
+      - frontend-recruiter
+      - interview-service
+
+  # ───────────── Backend Services ─────────────
+  api-gateway:
+    build: ./api-gateway
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-thiram_ai}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      REDIS_URL: redis://redis:6379
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3003}
+      INTERVIEW_SERVICE_URL: http://interview-service:5000
+      AI_SERVICE_URL: http://ai-services:8000
+      PROCTORING_SERVICE_URL: http://proctoring-services:8001
+      COMPANY_SERVICE_URL: http://company-service:4001
+      JOB_SERVICE_URL: http://job-service:4002
+      CANDIDATE_SERVICE_URL: http://candidate-service:4003
+      RESUME_SERVICE_URL: http://resume-service:4004
+      PIPELINE_SERVICE_URL: http://pipeline-service:4006
+      PARSING_SERVICE_URL: http://parsing-service:4005
+      NOTIFICATION_SERVICE_URL: http://notification-service:4007
+      CODING_SERVICE_URL: http://coding-assessment-service:4008
+      RECORDING_SERVICE_URL: http://recording-service:4009
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      BGV_VENDOR_URL: ${BGV_VENDOR_URL:-}
+      BGV_VENDOR_API_KEY: ${BGV_VENDOR_API_KEY:-}
+      BGV_WEBHOOK_SECRET: ${BGV_WEBHOOK_SECRET:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-noreply@thiram.ai}
+      RECRUITER_APP_URL: ${RECRUITER_APP_URL:-http://localhost:3001}
+      CANDIDATE_APP_URL: ${CANDIDATE_APP_URL:-http://localhost:3000}
+      TEST_RATE_LIMIT_KEY: ${TEST_RATE_LIMIT_KEY:-api-test-bypass-key-dev}
+    volumes:
+      - resume-uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      company-service:
+        condition: service_started
+      job-service:
+        condition: service_started
+      candidate-service:
+        condition: service_started
+      resume-service:
+        condition: service_started
+      pipeline-service:
+        condition: service_started
+      interview-service:
+        condition: service_started
+      ai-services:
+        condition: service_started
+      proctoring-services:
+        condition: service_started
+      recording-service:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"require('http').get('http://localhost:4000/health',(r)=>{process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # ───────────── Domain Microservices ─────────────
+  company-service:
+    build:
+      context: .
+      dockerfile: services/company-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: 4001
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-thiram_ai}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  job-service:
+    build:
+      context: .
+      dockerfile: services/job-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: 4002
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-thiram_ai}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      REDIS_URL: redis://redis:6379
+    volumes:
+      - resume-uploads:/app/job-service/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  candidate-service:
+    build:
+      context: .
+      dockerfile: services/candidate-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: 4003
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-thiram_ai}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  resume-service:
+    build:
+      context: .
+      dockerfile: services/resume-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: 4004
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-thiram_ai}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      REDIS_URL: redis://redis:6379
+      CONVERTER_URL: http://converter:3000
+    volumes:
+      - resume-uploads:/app/resume-service/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  parsing-service:
+    build:
+      context: .
+      dockerfile: services/parsing-service/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "4005:4005"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-thiram_ai}
+      REDIS_URL: redis://redis:6379
+      RESUME_SERVICE_URL: http://resume-service:4004
+      API_GATEWAY_URL: http://api-gateway:4000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  pipeline-service:
+    build:
+      context: .
+      dockerfile: services/pipeline-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: 4006
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-thiram_ai}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      REDIS_URL: redis://redis:6379
+      NOTIFICATION_SERVICE_URL: http://notification-service:4007
+      CANDIDATE_APP_URL: ${CANDIDATE_APP_URL:-http://localhost:3000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  interview-service:
+    build: ./interview-service
+    restart: unless-stopped
+    ports:
+      - "5001:5000"
+    environment:
+      PORT: 5000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-thiram_ai}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      REDIS_URL: redis://redis:6379
+      AI_SERVICES_URL: http://ai-services:8000
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:3002}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai-services:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"require('http').get('http://localhost:5000/health',(r)=>{process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/notification-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: 4007
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-thiram_ai}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      REDIS_URL: redis://redis:6379
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-noreply@thiram.ai}
+      PUSHER_APP_ID: ${PUSHER_APP_ID:-}
+      PUSHER_KEY: ${PUSHER_KEY:-}
+      PUSHER_SECRET: ${PUSHER_SECRET:-}
+      PUSHER_CLUSTER: ${PUSHER_CLUSTER:-ap2}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"require('http').get('http://localhost:4007/health',(r)=>{process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  ai-services:
+    build: ./ai-services
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-thiram_ai}
+      API_GATEWAY_URL: http://api-gateway:4000
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_API_URL: ${LLM_API_URL:-https://api.openai.com/v1/chat/completions}
+      LLM_MODEL: ${LLM_MODEL:-gpt-3.5-turbo}
+      PARSING_SERVICE_URL: http://parsing-service:4005
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:3002}
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request,sys; r=urllib.request.urlopen('http://localhost:8000/health'); sys.exit(0 if r.status==200 else 1)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  proctoring-services:
+    build: ./proctoring-services
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-thiram_ai}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ───────────── Code Execution ─────────────
+  # Judge0 runs against its own dedicated Postgres/Redis (per upstream
+  # judge0-ce docker-compose) rather than the platform's shared instances,
+  # so its schema/queues stay isolated from the rest of the app.
+  #
+  # Opt-in via the "coding" profile — these containers require privileged
+  # mode (sandboxed code execution) and run their own Postgres/Redis, so
+  # they're only started when the coding-assessment feature is needed:
+  #   docker compose --profile coding up
+  judge0-db:
+    image: postgres:16-alpine
+    profiles: ["coding"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${JUDGE0_POSTGRES_USER:-judge0}
+      POSTGRES_PASSWORD: ${JUDGE0_POSTGRES_PASSWORD:-judge0}
+      POSTGRES_DB: judge0
+    volumes:
+      - judge0-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${JUDGE0_POSTGRES_USER:-judge0}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  judge0-redis:
+    image: redis:7-alpine
+    profiles: ["coding"]
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${JUDGE0_REDIS_PASSWORD:-judge0}"]
+    volumes:
+      - judge0-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${JUDGE0_REDIS_PASSWORD:-judge0}", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  judge0:
+    image: judge0/judge0:1.13.1
+    profiles: ["coding"]
+    restart: unless-stopped
+    ports:
+      - "2358:2358"
+    privileged: true
+    environment:
+      REDIS_HOST: judge0-redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${JUDGE0_REDIS_PASSWORD:-judge0}
+      POSTGRES_HOST: judge0-db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: judge0
+      POSTGRES_USER: ${JUDGE0_POSTGRES_USER:-judge0}
+      POSTGRES_PASSWORD: ${JUDGE0_POSTGRES_PASSWORD:-judge0}
+    depends_on:
+      judge0-db:
+        condition: service_healthy
+      judge0-redis:
+        condition: service_healthy
+
+  judge0-workers:
+    image: judge0/judge0:1.13.1
+    profiles: ["coding"]
+    restart: unless-stopped
+    command: ["./scripts/workers"]
+    privileged: true
+    environment:
+      REDIS_HOST: judge0-redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${JUDGE0_REDIS_PASSWORD:-judge0}
+      POSTGRES_HOST: judge0-db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: judge0
+      POSTGRES_USER: ${JUDGE0_POSTGRES_USER:-judge0}
+      POSTGRES_PASSWORD: ${JUDGE0_POSTGRES_PASSWORD:-judge0}
+    depends_on:
+      judge0-db:
+        condition: service_healthy
+      judge0-redis:
+        condition: service_healthy
+
+  # Proxied by api-gateway at runtime (not a startup dependency), but it
+  # depends on judge0, so it shares the "coding" profile — both come up
+  # together with `docker compose --profile coding up`.
+  coding-assessment-service:
+    build:
+      context: .
+      dockerfile: services/coding-assessment-service/Dockerfile
+    profiles: ["coding"]
+    restart: unless-stopped
+    environment:
+      PORT: 4008
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-thiram_ai}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      REDIS_URL: redis://redis:6379
+      JUDGE0_URL: ${JUDGE0_URL:-http://judge0:2358}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:3002}
+    depends_on:
+      judge0:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Opt-in via the "pdf" profile — only needed for resume PDF conversion
+  # (resume-service's CONVERTER_URL): docker compose --profile pdf up
+  converter:
+    image: gotenberg/gotenberg:8
+    profiles: ["pdf"]
+    restart: unless-stopped
+    ports:
+      - "3003:3000"
+
+  # ───────────── Frontends ─────────────
+  frontend-candidate:
+    build: ./frontend-candidate
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      HOSTNAME: "0.0.0.0"
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api}
+      NEXT_PUBLIC_SOCKET_URL: ${NEXT_PUBLIC_SOCKET_URL:-http://localhost:5001}
+      NEXT_PUBLIC_INTERVIEW_WS_URL: ${NEXT_PUBLIC_INTERVIEW_WS_URL:-http://localhost:5001}
+    depends_on:
+      - api-gateway
+
+  frontend-recruiter:
+    build: ./frontend-recruiter
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      HOSTNAME: "0.0.0.0"
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api}
+      NEXT_PUBLIC_SOCKET_URL: ${NEXT_PUBLIC_SOCKET_URL:-http://localhost:5001}
+      NEXT_PUBLIC_INTERVIEW_WS_URL: ${NEXT_PUBLIC_INTERVIEW_WS_URL:-http://localhost:5001}
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+    depends_on:
+      - api-gateway
+
+  frontend-admin:
+    build: ./frontend-admin
+    restart: unless-stopped
+    ports:
+      - "3002:3002"
+    environment:
+      HOSTNAME: "0.0.0.0"
+      PORT: "3002"
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api}
+    depends_on:
+      - api-gateway
+
+  # ───────────── Recording Service ─────────────
+  recording-service:
+    build: ./recording-service
+    restart: unless-stopped
+    ports:
+      - "4009:4009"
+    environment:
+      PORT: 4009
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-thiram_ai}
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      LOCAL_STORAGE_PATH: /data/recordings
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://minio:9000}
+      S3_BUCKET: ${S3_BUCKET:-recordings}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+      S3_REGION: ${S3_REGION:-us-east-1}
+    volumes:
+      - recordings-data:/data/recordings
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ───────────── MinIO (S3-compatible local storage) ─────────────
+  # Opt-in via the "s3" profile — only needed when recording-service is
+  # configured with STORAGE_DRIVER=s3 (default is "local", which writes to
+  # the recordings-data volume directly): docker compose --profile s3 up
+  minio:
+    image: minio/minio:latest
+    profiles: ["s3"]
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
+    volumes:
+      - minio-data:/data
+
+volumes:
+  pgdata:
+  redisdata:
+  resume-uploads:
+  recordings-data:
+  minio-data:
+  judge0-db-data:
+  judge0-redis-data:

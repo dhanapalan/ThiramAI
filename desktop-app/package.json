@@ -1,0 +1,15 @@
+{
+  "name": "hiring-platform-desktop",
+  "version": "1.0.0",
+  "description": "Secure Interview Desktop Application Wrapper",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.0"
+  }
+}
